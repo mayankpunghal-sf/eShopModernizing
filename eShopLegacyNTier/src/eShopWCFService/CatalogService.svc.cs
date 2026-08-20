@@ -1,24 +1,14 @@
-﻿using eShopWCFService.Models;
+using eShopWCFService.Models;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
-using System.Runtime.Serialization;
-using System.ServiceModel;
-using System.ServiceModel.Web;
-using System.Text;
+using Microsoft.EntityFrameworkCore;
 
 namespace eShopWCFService
 {
-    // NOTE: You can use the "Rename" command on the "Refactor" menu to change the class name "CatalogService" in both code and config file together.
     public class CatalogService : ICatalogService
     {
-        private EntityModel ents;
-
-        public CatalogService()
-        {
-            ents = new EntityModel();
-        }
+        private readonly EntityModel ents;
 
         public CatalogService(EntityModel ents)
         {
@@ -27,12 +17,12 @@ namespace eShopWCFService
 
         public DiscountItem GetDiscount(DateTime _day)
         {
-            return ents.DiscountItems.ToList().Where(y => y.Start.Date.Date <= _day.Date.Date && y.End.Date.Date >= _day.Date.Date).FirstOrDefault();
+            return ents.DiscountItems.ToList().Where(y => y.Start.Date.Date <= _day.Date.Date && y.End.Date.Date >= _day.Date.Date).FirstOrDefault()!;
         }
 
         public CatalogItem FindCatalogItem(int id)
         {
-            CatalogItem item = ents.CatalogItems.FirstOrDefault(x => x.Id == id);
+            CatalogItem? item = ents.CatalogItems.FirstOrDefault(x => x.Id == id);
             if (item != null)
             {
                 item.CatalogBrand = ents.CatalogBrands.FirstOrDefault(x => x.Id == item.CatalogBrandId);
@@ -41,8 +31,9 @@ namespace eShopWCFService
                 return item;
             }
             else
-                return null;
+                return null!;
         }
+
         public List<CatalogType> GetCatalogTypes()
         {
             return ents.CatalogTypes.ToList();
@@ -72,14 +63,18 @@ namespace eShopWCFService
 
         public void UpdateCatalogItem(CatalogItem catalogItem)
         {
-            ents.Entry(catalogItem).State = EntityState.Modified;
+            ents.Update(catalogItem);
             ents.SaveChanges();
         }
 
         public void RemoveCatalogItem(CatalogItem catalogItem)
         {
-            ents.CatalogItems.Remove(catalogItem);
-            ents.SaveChanges();
+            var existing = ents.CatalogItems.Find(catalogItem.Id);
+            if (existing != null)
+            {
+                ents.CatalogItems.Remove(existing);
+                ents.SaveChanges();
+            }
         }
 
         public void Dispose()
@@ -89,7 +84,7 @@ namespace eShopWCFService
 
         public int GetAvailableStock(DateTime date, int catalogItemId)
         {
-            CatalogItemsStock s = ents.CatalogItemsStocks.Where(x => x.CatalogItemId == catalogItemId).ToList().Where(y => y.Date.Date == date.Date).FirstOrDefault();
+            CatalogItemsStock? s = ents.CatalogItemsStocks.Where(x => x.CatalogItemId == catalogItemId).ToList().Where(y => y.Date.Date == date.Date).FirstOrDefault();
             if (s != null)
                 return s.AvailableStock;
             else
@@ -98,14 +93,14 @@ namespace eShopWCFService
 
         public void CreateAvailableStock(CatalogItemsStock catalogItemsStock)
         {
-            CatalogItemsStock s = ents.CatalogItemsStocks.Where(x => x.CatalogItemId == catalogItemsStock.CatalogItemId).ToList()
+            CatalogItemsStock? s = ents.CatalogItemsStocks.Where(x => x.CatalogItemId == catalogItemsStock.CatalogItemId).ToList()
                     .Where(y => y.Date.Date == catalogItemsStock.Date.Date).FirstOrDefault();
 
             /* Overwrite the existing stock item for that date if we already have one for this item. Otherwise, make a new entry*/
             if (s != null)
             {
                 s.AvailableStock = catalogItemsStock.AvailableStock;
-                ents.Entry(s).State = EntityState.Modified;
+                ents.Update(s);
                 ents.SaveChanges();
             }
             else

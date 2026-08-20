@@ -1,18 +1,12 @@
-using System;
-using System.Data.Entity;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using eShopWCFService.Models;
-using eShopWCFService.Models.Infrastructure;
 
 namespace eShopWCFService
 {
     public partial class EntityModel : DbContext
     {
-        public EntityModel()
-            : base(CatalogConfiguration.ConnectionString)
+        public EntityModel(DbContextOptions<EntityModel> options) : base(options)
         {
-            Database.SetInitializer(new CatalogDBInitializer());
         }
 
         public virtual DbSet<CatalogBrand> CatalogBrands { get; set; }
@@ -21,23 +15,38 @@ namespace eShopWCFService
         public virtual DbSet<CatalogType> CatalogTypes { get; set; }
         public virtual DbSet<DiscountItem> DiscountItems { get; set; }
 
-        protected override void OnModelCreating(DbModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<CatalogBrand>()
+            bool isSqlServer = Database.IsSqlServer();
+
+            // CatalogBrand.Brand: SQL Server varchar with IsUnicode(false); PostgreSQL uses text (always Unicode).
+            var brandProperty = modelBuilder.Entity<CatalogBrand>()
                 .Property(e => e.Brand)
-                .IsUnicode(false);
+                .HasMaxLength(50);
+            if (isSqlServer)
+                brandProperty.IsUnicode(false);
 
-            modelBuilder.Entity<CatalogItem>()
-                .Property(e => e.Price)
-                .HasPrecision(19, 4);
+            // CatalogItem.Price: SQL Server uses money type; PostgreSQL uses numeric(19,4).
+            var priceProperty = modelBuilder.Entity<CatalogItem>()
+                .Property(e => e.Price);
+            if (isSqlServer)
+                priceProperty.HasColumnType("money");
+            else
+                priceProperty.HasColumnType("numeric(19,4)");
 
-            modelBuilder.Entity<CatalogItemsStock>();
+            // CatalogItemsStock explicit table mapping (portable).
+            modelBuilder.Entity<CatalogItemsStock>()
+                .ToTable("CatalogItemsStock");
 
-            modelBuilder.Entity<CatalogType>()
+            // CatalogType.Type: same Unicode treatment as Brand.
+            var typeProperty = modelBuilder.Entity<CatalogType>()
                 .Property(e => e.Type)
-                .IsUnicode(false);
+                .HasMaxLength(50);
+            if (isSqlServer)
+                typeProperty.IsUnicode(false);
 
-            modelBuilder.Entity<DiscountItem>();
+            // CatalogItemsStock.Date / DiscountItem.Start / DiscountItem.End:
+            // "date" column type is the same name on both SQL Server and PostgreSQL.
         }
     }
 }
