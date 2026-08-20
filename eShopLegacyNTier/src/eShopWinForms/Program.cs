@@ -1,9 +1,7 @@
-﻿using eShopWinForms.Controllers;
+using eShopWinForms.Controllers;
 using eShopWinForms.eShopServiceReference;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+using System.ServiceModel;
 using System.Windows.Forms;
 
 namespace eShopWinForms
@@ -19,13 +17,19 @@ namespace eShopWinForms
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
+            // Resolve the service URL from environment variable or use the default development URL
+            string serviceUrl = Environment.GetEnvironmentVariable("CatalogServiceUrl")
+                ?? "http://localhost:62314/CatalogService.svc";
+
+            var binding = new BasicHttpBinding();
+            var endpointAddress = new EndpointAddress(serviceUrl);
+
             CatalogView catalogView = new CatalogView();
-            ICatalogService service = new eShopServiceReference.CatalogServiceClient();
+            ICatalogService service = new CatalogServiceClient(binding, endpointAddress);
             CatalogController catalogController = new CatalogController(service, catalogView);
 
             catalogController.LoadView();
             catalogView.ShowDialog();
         }
-
     }
 }

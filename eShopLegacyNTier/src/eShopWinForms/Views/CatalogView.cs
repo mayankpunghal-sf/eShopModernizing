@@ -23,10 +23,10 @@ namespace eShopWinForms
             listView1.AutoResizeColumns(ColumnHeaderAutoResizeStyle.HeaderSize);
         }
 
-        private CatalogController _controller;
-        public event ViewHandler<ICatalogView> filterChanged;
-        public event SearchStockHandler<ICatalogView> searchStockButtonClicked;
-        public event AvailabilityHandler<ICatalogView> availabilityButtonClicked;
+        private CatalogController? _controller;
+        public event ViewHandler<ICatalogView>? filterChanged;
+        public event SearchStockHandler<ICatalogView>? searchStockButtonClicked;
+        public event AvailabilityHandler<ICatalogView>? availabilityButtonClicked;
 
         public void SetController(CatalogController controller)
         {
@@ -114,7 +114,7 @@ namespace eShopWinForms
             if (catalogTypeComboBox.SelectedItem != null)
                 typeId = ((KeyValuePair<int, string>)catalogTypeComboBox.SelectedItem).Key;
 
-            filterChanged.Invoke(this, new FilterEventArgs(typeId, brandId));
+            filterChanged?.Invoke(this, new FilterEventArgs(typeId, brandId));
         }
 
         /*
@@ -132,7 +132,7 @@ namespace eShopWinForms
             if (catalogTypeComboBox.SelectedItem != null)
                 typeId = ((KeyValuePair<int, string>)catalogTypeComboBox.SelectedItem).Key;
 
-            filterChanged.Invoke(this, new FilterEventArgs(typeId, brandId));
+            filterChanged?.Invoke(this, new FilterEventArgs(typeId, brandId));
         }
 
         /*
@@ -141,14 +141,16 @@ namespace eShopWinForms
          */
         private void searchAvailabilityButton_Click(object sender, EventArgs e)
         {
+            if (listBox1.SelectedItem == null) return;
+
             string[] separator = new string[] { " - " };
-            string[] results = listBox1.SelectedItem.ToString().Split(separator, StringSplitOptions.None);
+            string[] results = listBox1.SelectedItem.ToString()!.Split(separator, StringSplitOptions.None);
 
             DateTime date = monthCalendar1.SelectionRange.Start.Date;
             int id = int.Parse(results[0]);
 
             SearchStockEventArgs ex = new SearchStockEventArgs(id, date);
-            searchStockButtonClicked.Invoke(this, ex);
+            searchStockButtonClicked?.Invoke(this, ex);
         }
 
         /*
@@ -164,7 +166,7 @@ namespace eShopWinForms
             DateTime shipDate = Convert.ToDateTime(arrivalDateInput.Text);
 
             AvailabilityEventArgs args = new AvailabilityEventArgs(id, quantity, shipDate);
-            availabilityButtonClicked.Invoke(this, args);
+            availabilityButtonClicked?.Invoke(this, args);
         }
 
         /*
