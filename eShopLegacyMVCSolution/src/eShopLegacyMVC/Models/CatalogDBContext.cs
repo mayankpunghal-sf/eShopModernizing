@@ -1,86 +1,62 @@
-﻿using eShopLegacyMVC.Models.Infrastructure;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity;
-using System.Data.Entity.ModelConfiguration;
+using Microsoft.EntityFrameworkCore;
 
 namespace eShopLegacyMVC.Models
 {
     public class CatalogDBContext : DbContext
     {
-        public CatalogDBContext() : base("name=CatalogDBContext")
+        public CatalogDBContext(DbContextOptions<CatalogDBContext> options) : base(options)
         {
         }
 
         public DbSet<CatalogItem> CatalogItems { get; set; }
-
         public DbSet<CatalogBrand> CatalogBrands { get; set; }
-
         public DbSet<CatalogType> CatalogTypes { get; set; }
 
-        protected override void OnModelCreating(DbModelBuilder builder)
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            ConfigureCatalogType(builder.Entity<CatalogType>());
-            ConfigureCatalogBrand(builder.Entity<CatalogBrand>());
-            ConfigureCatalogItem(builder.Entity<CatalogItem>());
+            ConfigureCatalogType(modelBuilder);
+            ConfigureCatalogBrand(modelBuilder);
+            ConfigureCatalogItem(modelBuilder);
 
-            base.OnModelCreating(builder);
+            base.OnModelCreating(modelBuilder);
         }
 
-        void ConfigureCatalogType(EntityTypeConfiguration<CatalogType> builder)
+        private static void ConfigureCatalogType(ModelBuilder modelBuilder)
         {
-            builder.ToTable("CatalogType");
-
-            builder.HasKey(ci => ci.Id);
-
-            builder.Property(ci => ci.Id)
-               .IsRequired();
-
-            builder.Property(cb => cb.Type)
-                .IsRequired()
-                .HasMaxLength(100);
+            modelBuilder.Entity<CatalogType>().ToTable("CatalogType");
+            modelBuilder.Entity<CatalogType>().HasKey(ci => ci.Id);
+            // ValueGeneratedNever: IDs are assigned by the HiLo sequence generator in CatalogDBInitializer.
+            // Matches CatalogItem treatment and prevents EF Core from creating an IDENTITY/serial column.
+            modelBuilder.Entity<CatalogType>().Property(ci => ci.Id).ValueGeneratedNever().IsRequired();
+            modelBuilder.Entity<CatalogType>().Property(cb => cb.Type).IsRequired().HasMaxLength(100);
         }
 
-        void ConfigureCatalogBrand(EntityTypeConfiguration<CatalogBrand> builder)
+        private static void ConfigureCatalogBrand(ModelBuilder modelBuilder)
         {
-            builder.ToTable("CatalogBrand");
-
-            builder.HasKey(ci => ci.Id);
-
-            builder.Property(ci => ci.Id)
-               .IsRequired();
-
-            builder.Property(cb => cb.Brand)
-                .IsRequired()
-                .HasMaxLength(100);
+            modelBuilder.Entity<CatalogBrand>().ToTable("CatalogBrand");
+            modelBuilder.Entity<CatalogBrand>().HasKey(ci => ci.Id);
+            // ValueGeneratedNever: IDs are assigned by the HiLo sequence generator in CatalogDBInitializer.
+            modelBuilder.Entity<CatalogBrand>().Property(ci => ci.Id).ValueGeneratedNever().IsRequired();
+            modelBuilder.Entity<CatalogBrand>().Property(cb => cb.Brand).IsRequired().HasMaxLength(100);
         }
 
-        void ConfigureCatalogItem(EntityTypeConfiguration<CatalogItem> builder)
+        private static void ConfigureCatalogItem(ModelBuilder modelBuilder)
         {
-            builder.ToTable("Catalog");
+            modelBuilder.Entity<CatalogItem>().ToTable("Catalog");
+            modelBuilder.Entity<CatalogItem>().HasKey(ci => ci.Id);
+            modelBuilder.Entity<CatalogItem>().Property(ci => ci.Id).ValueGeneratedNever().IsRequired();
+            modelBuilder.Entity<CatalogItem>().Property(ci => ci.Name).IsRequired().HasMaxLength(50);
+            modelBuilder.Entity<CatalogItem>().Property(ci => ci.Price).IsRequired();
+            modelBuilder.Entity<CatalogItem>().Property(ci => ci.PictureFileName).IsRequired();
+            modelBuilder.Entity<CatalogItem>().Ignore(ci => ci.PictureUri);
 
-            builder.HasKey(ci => ci.Id);
-
-            builder.Property(ci => ci.Id)
-                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.None)
-                .IsRequired();
-
-            builder.Property(ci => ci.Name)
-                .IsRequired()
-                .HasMaxLength(50);
-
-            builder.Property(ci => ci.Price)
-                .IsRequired();
-
-            builder.Property(ci => ci.PictureFileName)
-                .IsRequired();
-
-            builder.Ignore(ci => ci.PictureUri);
-
-            builder.HasRequired<CatalogBrand>(ci => ci.CatalogBrand)
+            modelBuilder.Entity<CatalogItem>()
+                .HasOne(ci => ci.CatalogBrand)
                 .WithMany()
                 .HasForeignKey(ci => ci.CatalogBrandId);
 
-            builder.HasRequired<CatalogType>(ci => ci.CatalogType)
+            modelBuilder.Entity<CatalogItem>()
+                .HasOne(ci => ci.CatalogType)
                 .WithMany()
                 .HasForeignKey(ci => ci.CatalogTypeId);
         }

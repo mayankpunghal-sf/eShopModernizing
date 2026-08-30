@@ -1,19 +1,5 @@
-﻿using System.Web.Http;
-
-namespace eShopLegacyMVC
+// WebApiConfig is no longer needed in ASP.NET Core.
+// API routing is configured in Program.cs using app.MapControllers().
+namespace eShopLegacyMVC.App_Start
 {
-    public class WebApiConfig
-    {
-        public static void Register(HttpConfiguration config)
-        {
-            // Web API routes
-            config.MapHttpAttributeRoutes();
-
-            config.Routes.MapHttpRoute(
-                name: "DefaultApi",
-                routeTemplate: "api/{controller}/{id}",
-                defaults: new { id = RouteParameter.Optional }
-            );
-        }
-    }
 }

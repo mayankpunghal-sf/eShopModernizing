@@ -1,52 +1,48 @@
-﻿using eShopLegacy.Utilities;
+using eShopLegacy.Utilities;
 using eShopLegacyMVC.Services;
+using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Runtime.Remoting.Messaging;
-using System.Web.Http;
 
 namespace eShopLegacyMVC.Controllers.WebApi
 {
-    public class BrandsController : ApiController
+    [ApiController]
+    [Route("api/brands")]
+    public class BrandsController : ControllerBase
     {
-        private ICatalogService _service;
+        private readonly ICatalogService _service;
 
         public BrandsController(ICatalogService service)
         {
             _service = service;
         }
 
-        // GET api/<controller>
+        // GET api/brands
+        [HttpGet]
         public IEnumerable<Models.CatalogBrand> Get()
         {
-            var brands = _service.GetCatalogBrands();
-            return brands;
+            return _service.GetCatalogBrands();
         }
 
-        // GET api/<controller>/5
-        public IHttpActionResult Get(int id)
+        // GET api/brands/5
+        [HttpGet("{id}")]
+        public IActionResult Get(int id)
         {
-            var brands = _service.GetCatalogBrands();
-            var brand = brands.FirstOrDefault(x => x.Id == id);
+            var brand = _service.FindCatalogBrand(id);
             if (brand == null) return NotFound();
-
             return Ok(brand);
         }
 
-        [HttpDelete]
-        // DELETE api/<controller>/5
-        public IHttpActionResult Delete(int id)
+        // DELETE api/brands/5
+        [HttpDelete("{id}")]
+        public IActionResult Delete(int id)
         {
-            var brandToDelete = _service.GetCatalogBrands().FirstOrDefault(x => x.Id == id);
+            var brandToDelete = _service.FindCatalogBrand(id);
             if (brandToDelete == null)
             {
-                return ResponseMessage(new HttpResponseMessage(HttpStatusCode.NotFound));
+                return NotFound();
             }
-
             // demo only - don't actually delete
-            return ResponseMessage(new HttpResponseMessage(HttpStatusCode.OK));
+            return Ok();
         }
     }
 }

@@ -1,32 +1,43 @@
-﻿using eShopLegacyMVC.Models;
-using System;
-using System.Collections.Generic;
+using eShopLegacyMVC.Data;
 using System.Linq;
-using System.Web;
+using Microsoft.EntityFrameworkCore;
 
 namespace eShopLegacyMVC.Models
 {
     public class CatalogItemHiLoGenerator
     {
         private const int HiLoIncrement = 10;
+        private const string CatalogItemSequenceName = "catalog_hilo";
+
         private int sequenceId = -1;
-        private int remainningLoIds = 0;
-        private object sequenceLock = new object();
+        private int remainingLoIds = 0;
+        private readonly object sequenceLock = new object();
+
+        private readonly ISqlDialect _dialect;
+
+        public CatalogItemHiLoGenerator(ISqlDialect dialect)
+        {
+            _dialect = dialect;
+        }
 
         public int GetNextSequenceValue(CatalogDBContext db)
         {
             lock (sequenceLock)
             {
-                if (remainningLoIds == 0)
+                if (remainingLoIds == 0)
                 {
-                    var rawQuery = db.Database.SqlQuery<Int64>("SELECT NEXT VALUE FOR catalog_hilo;");
-                    sequenceId = (int)rawQuery.Single();
-                    remainningLoIds = HiLoIncrement - 1;
+                    // ISqlDialect.NextSequenceValueSql returns a provider-specific statement
+                    // (e.g. SELECT NEXTVAL('name') on PostgreSQL, SELECT NEXT VALUE FOR name
+                    // on SQL Server). The sequence name is a known constant, not user input.
+                    var sql = _dialect.NextSequenceValueSql(CatalogItemSequenceName);
+                    var result = db.Database.SqlQueryRaw<long>(sql).ToList();
+                    sequenceId = (int)result[0];
+                    remainingLoIds = HiLoIncrement - 1;
                     return sequenceId;
                 }
                 else
                 {
-                    remainningLoIds--;
+                    remainingLoIds--;
                     return ++sequenceId;
                 }
             }
