@@ -1,3 +1,4 @@
+using System;
 using eShopLegacyMVC.Services;
 using log4net;
 using Microsoft.AspNetCore.Hosting;
@@ -40,11 +41,27 @@ namespace eShopLegacyMVC.Controllers
                 var webRoot = Path.Combine(env.ContentRootPath, "Pics");
                 var path = Path.Combine(webRoot, item.PictureFileName);
 
+                // Guard against path traversal (e.g. "../../appsettings.json"): the resolved
+                // path must stay inside the Pics directory.
+                var fullPicsRoot = Path.GetFullPath(webRoot);
+                var fullPath = Path.GetFullPath(path);
+                if (!fullPath.StartsWith(fullPicsRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
+                    !fullPath.StartsWith(fullPicsRoot + Path.AltDirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(fullPath, fullPicsRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    return BadRequest();
+                }
+
+                if (!System.IO.File.Exists(fullPath))
+                {
+                    return NotFound();
+                }
+
                 string imageFileExtension = Path.GetExtension(item.PictureFileName);
                 string mimetype = GetImageMimeTypeFromImageFileExtension(imageFileExtension);
 
-                var buffer = System.IO.File.ReadAllBytes(path);
-                return File(buffer, mimetype);
+                // Stream the file instead of buffering it into memory with ReadAllBytes.
+                return PhysicalFile(fullPath, mimetype);
             }
 
             return NotFound();

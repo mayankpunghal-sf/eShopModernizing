@@ -41,6 +41,11 @@ namespace eShopLegacyMVC.Services
                 .FirstOrDefault(ci => ci.Id == id);
         }
 
+        public CatalogBrand FindCatalogBrand(int id)
+        {
+            return db.CatalogBrands.FirstOrDefault(b => b.Id == id);
+        }
+
         public IEnumerable<CatalogType> GetCatalogTypes()
         {
             return db.CatalogTypes.ToList();
@@ -68,11 +73,6 @@ namespace eShopLegacyMVC.Services
         {
             db.CatalogItems.Remove(catalogItem);
             db.SaveChanges();
-        }
-
-        public void Dispose()
-        {
-            db.Dispose();
         }
     }
 }

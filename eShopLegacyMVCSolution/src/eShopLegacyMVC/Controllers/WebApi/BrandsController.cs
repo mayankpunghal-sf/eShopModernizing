@@ -2,7 +2,6 @@ using eShopLegacy.Utilities;
 using eShopLegacyMVC.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace eShopLegacyMVC.Controllers.WebApi
 {
@@ -28,8 +27,7 @@ namespace eShopLegacyMVC.Controllers.WebApi
         [HttpGet("{id}")]
         public IActionResult Get(int id)
         {
-            var brands = _service.GetCatalogBrands();
-            var brand = brands.FirstOrDefault(x => x.Id == id);
+            var brand = _service.FindCatalogBrand(id);
             if (brand == null) return NotFound();
             return Ok(brand);
         }
@@ -38,7 +36,7 @@ namespace eShopLegacyMVC.Controllers.WebApi
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            var brandToDelete = _service.GetCatalogBrands().FirstOrDefault(x => x.Id == id);
+            var brandToDelete = _service.FindCatalogBrand(id);
             if (brandToDelete == null)
             {
                 return NotFound();

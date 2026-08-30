@@ -8,12 +8,12 @@ namespace eShopLegacyMVC.Data
     {
         /// <inheritdoc/>
         /// <remarks>
-        /// NEXT VALUE FOR is ANSI SQL standard. PostgreSQL 14+ supports it natively.
+        /// NEXTVAL is PostgreSQL-specific sequence syntax (SELECT NEXTVAL('name')).
+        /// NEXT VALUE FOR is T-SQL only and is not supported by PostgreSQL.
         /// The sequence is unschema-qualified; the default search_path (public) resolves it.
-        /// Infrastructure prerequisite: PostgreSQL 14 or later is required.
         /// </remarks>
         public string NextSequenceValueSql(string sequenceName) =>
-            $"SELECT NEXT VALUE FOR {sequenceName}";
+            $"SELECT NEXTVAL('{sequenceName}')";
 
         /// <inheritdoc/>
         /// <remarks>

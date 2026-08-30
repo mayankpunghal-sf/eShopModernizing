@@ -90,13 +90,22 @@ if (app.Environment.IsDevelopment())
 else
     app.UseExceptionHandler("/Catalog/Error");
 
-// Serve static files from wwwroot and from the project root (Content, Scripts, Images, Pics, fonts)
+// Serve static files from wwwroot and only the specific content-root folders that need
+// to be web-accessible (Content, Scripts, Images, fonts, Pics). Serving the entire
+// content root would also expose Setup/, seed files, config and source files.
 app.UseStaticFiles();
-app.UseStaticFiles(new StaticFileOptions
+foreach (var staticFolder in new[] { "Content", "Scripts", "Images", "fonts", "Pics" })
 {
-    FileProvider = new PhysicalFileProvider(app.Environment.ContentRootPath),
-    RequestPath = ""
-});
+    var folderPath = Path.Combine(app.Environment.ContentRootPath, staticFolder);
+    if (Directory.Exists(folderPath))
+    {
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(folderPath),
+            RequestPath = "/" + staticFolder
+        });
+    }
+}
 
 app.UseSession();
 app.UseRouting();

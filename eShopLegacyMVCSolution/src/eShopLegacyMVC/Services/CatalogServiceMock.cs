@@ -35,6 +35,11 @@ namespace eShopLegacyMVC.Services
             return catalogItems.FirstOrDefault(x => x.Id == id);
         }
 
+        public CatalogBrand FindCatalogBrand(int id)
+        {
+            return PreconfiguredData.GetPreconfiguredCatalogBrands().FirstOrDefault(b => b.Id == id);
+        }
+
         public IEnumerable<CatalogType> GetCatalogTypes()
         {
             return PreconfiguredData.GetPreconfiguredCatalogTypes();
@@ -64,10 +69,6 @@ namespace eShopLegacyMVC.Services
         public void RemoveCatalogItem(CatalogItem catalogItem)
         {
             catalogItems.Remove(catalogItem);
-        }
-
-        public void Dispose()
-        {
         }
 
         private List<CatalogItem> ComposeCatalogItems(List<CatalogItem> items)

@@ -29,7 +29,7 @@ namespace eShopLegacyMVC.Controllers.WebApi
 
             var serializer = new Serializing();
             var stream = serializer.SerializeBinary(brands);
-            return File(stream, "application/octet-stream");
+            return File(stream, "application/json");
         }
 
         public class BrandDTO

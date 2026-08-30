@@ -10,7 +10,7 @@ namespace eShopLegacyMVC.Models
         private const string CatalogItemSequenceName = "catalog_hilo";
 
         private int sequenceId = -1;
-        private int remainningLoIds = 0;
+        private int remainingLoIds = 0;
         private readonly object sequenceLock = new object();
 
         private readonly ISqlDialect _dialect;
@@ -24,20 +24,20 @@ namespace eShopLegacyMVC.Models
         {
             lock (sequenceLock)
             {
-                if (remainningLoIds == 0)
+                if (remainingLoIds == 0)
                 {
-                    // ISqlDialect.NextSequenceValueSql returns an ANSI SQL standard statement
-                    // (SELECT NEXT VALUE FOR <name>) that is valid on both SQL Server 2012+ and
-                    // PostgreSQL 14+.  The sequence name is a known constant, not user input.
+                    // ISqlDialect.NextSequenceValueSql returns a provider-specific statement
+                    // (e.g. SELECT NEXTVAL('name') on PostgreSQL, SELECT NEXT VALUE FOR name
+                    // on SQL Server). The sequence name is a known constant, not user input.
                     var sql = _dialect.NextSequenceValueSql(CatalogItemSequenceName);
                     var result = db.Database.SqlQueryRaw<long>(sql).ToList();
                     sequenceId = (int)result[0];
-                    remainningLoIds = HiLoIncrement - 1;
+                    remainingLoIds = HiLoIncrement - 1;
                     return sequenceId;
                 }
                 else
                 {
-                    remainningLoIds--;
+                    remainingLoIds--;
                     return ++sequenceId;
                 }
             }
